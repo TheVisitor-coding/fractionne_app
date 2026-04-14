@@ -54,12 +54,17 @@ export function useGpsTracker() {
           // Filtrer les points trop imprécis
           if (point.accuracy > MAX_ACCURACY_M) return;
 
+          // Activer le tracking dès le premier point valide, même si
+          // le timeout a déjà résolu la Promise en false.
+          if (!r.active) {
+            r.active = true;
+            r.currentIntervalStartMs = Date.now();
+          }
+
           r.currentPoints.push(point);
 
           if (!resolved) {
             resolved = true;
-            r.active = true;
-            r.currentIntervalStartMs = Date.now();
             resolve(true);
           }
         },

@@ -7,6 +7,23 @@ export function isGpsAvailable(): boolean {
   return typeof navigator !== 'undefined' && 'geolocation' in navigator;
 }
 
+/** Déclenche le prompt de permission GPS (fire-and-forget, idempotent). */
+export async function requestGpsPermission(): Promise<boolean> {
+  if (!isGpsAvailable()) return false;
+  try {
+    const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: Infinity,
+      });
+    });
+    return pos !== null;
+  } catch {
+    return false;
+  }
+}
+
 function toRad(deg: number): number {
   return deg * (Math.PI / 180);
 }

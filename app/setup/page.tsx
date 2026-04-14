@@ -18,6 +18,7 @@ import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { setThemeColor } from '@/lib/phaseColors';
 import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
 import { requestNotificationPermission } from '@/lib/notifications';
+import { requestGpsPermission } from '@/lib/gps';
 
 const CUSTOM_KEY = '__custom__';
 
@@ -67,6 +68,7 @@ export default function SetupPage() {
     vibrate(VIBRATION_DURATIONS.tap);
     // Fire-and-forget : le navigateur mémorise la réponse, pas de re-prompt.
     void requestNotificationPermission();
+    void requestGpsPermission();
     setConfig(activeConfig);
     router.push('/session');
   };
