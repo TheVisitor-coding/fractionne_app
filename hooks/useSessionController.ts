@@ -46,6 +46,8 @@ export function useSessionController(config: SessionConfig) {
   const ref = useRef<ControllerRef>(createRef());
   const applyRuntime = useSessionStore((s) => s.applyRuntime);
   const gps = useGpsTracker();
+  const gpsRef = useRef(gps);
+  gpsRef.current = gps;
 
   // --- Helpers internes --------------------------------------------------
 
@@ -79,7 +81,7 @@ export function useSessionController(config: SessionConfig) {
       clearInterval(r.intervalId);
       r.intervalId = null;
     }
-    const allIntervals = gps.stopTracking();
+    const allIntervals = gpsRef.current.stopTracking();
     vibrate(VIBRATION_PATTERNS.sessionEnd);
     showPhaseNotification('done', 0, r.completedReps, config.repetitions);
     setThemeColor(PHASE_COLORS.done);
@@ -94,13 +96,13 @@ export function useSessionController(config: SessionConfig) {
       gpsIntervals: allIntervals,
     });
     void releaseWakeLock();
-  }, [applyRuntime, gps]);
+  }, [applyRuntime]);
 
   const transition = useCallback(() => {
     const r = ref.current;
 
     // Marquer l'intervalle GPS de la phase qui vient de se terminer
-    const intervalData = gps.markInterval(r.phaseState.phase, r.phaseState.rep, r.phaseState.set);
+    const intervalData = gpsRef.current.markInterval(r.phaseState.phase, r.phaseState.rep, r.phaseState.set);
 
     // Compter la rep d'effort qui vient de se terminer
     if (r.phaseState.phase === 'effort') {
@@ -126,7 +128,7 @@ export function useSessionController(config: SessionConfig) {
     showPhaseNotification(next.phase, phaseDuration(next.phase, config), next.rep, config.repetitions);
 
     startPhase(next);
-  }, [config, applyRuntime, finishSession, startPhase, gps]);
+  }, [config, applyRuntime, finishSession, startPhase]);
 
   const tick = useCallback(() => {
     const r = ref.current;
@@ -208,7 +210,7 @@ export function useSessionController(config: SessionConfig) {
       clearInterval(r.intervalId);
       r.intervalId = null;
     }
-    const allIntervals = gps.stopTracking();
+    const allIntervals = gpsRef.current.stopTracking();
     r.pausedAt = null;
     stopVibration();
     closeSessionNotification();
@@ -216,7 +218,7 @@ export function useSessionController(config: SessionConfig) {
     // Signaler l'arrêt au UI sans écraser les données du récap (completedReps,
     // totalElapsed) — le prochain start() réinitialisera proprement.
     applyRuntime({ isRunning: false, isPaused: false, gpsIntervals: allIntervals });
-  }, [applyRuntime, gps]);
+  }, [applyRuntime]);
 
   // --- Effets ------------------------------------------------------------
 
@@ -249,5 +251,7 @@ export function useSessionController(config: SessionConfig) {
     };
   }, []);
 
-  return { start, togglePause, stop, startGps: gps.startTracking };
+  const startGps = useCallback(() => gpsRef.current.startTracking(), []);
+
+  return { start, togglePause, stop, startGps };
 }

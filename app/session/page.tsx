@@ -33,13 +33,17 @@ export default function SessionPage() {
   const [counting, setCounting] = useState(true);
   const [confirmStopOpen, setConfirmStopOpen] = useState(false);
 
-  // Acquire wake lock + start GPS on mount (covers countdown + session).
-  // GPS démarre pendant le countdown (3s d'avance pour acquérir un fix).
+  // Acquire wake lock on mount (covers countdown + session)
   useEffect(() => {
     void acquireWakeLock();
-    void startGps();
     return () => stop();
-  }, [stop, startGps]);
+  }, [stop]);
+
+  // Start GPS pendant le countdown (3s d'avance pour acquérir un fix).
+  // Effet séparé pour ne pas re-trigger le cleanup stop().
+  useEffect(() => {
+    void startGps();
+  }, [startGps]);
 
   const handleCountdownComplete = useCallback(() => {
     setCounting(false);

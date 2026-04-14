@@ -8,6 +8,7 @@ import { formatInterval } from '@/lib/presets';
 import { saveSession } from '@/lib/history';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { IntervalTable } from '@/components/IntervalTable';
+import { StravaConnectButton } from '@/components/StravaConnectButton';
 import type { SessionRecord } from '@/types/session';
 
 function formatTotal(totalSec: number): string {
@@ -35,7 +36,9 @@ export default function RecapPage() {
     if (savedRef.current || completedReps === 0) return;
     savedRef.current = true;
     const record: SessionRecord = {
-      id: crypto.randomUUID(),
+      id: typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
       date: new Date().toISOString(),
       config,
       totalElapsedSeconds: totalElapsed,
@@ -103,6 +106,10 @@ export default function RecapPage() {
 
         {gpsIntervals.length > 0 && (
           <IntervalTable intervals={gpsIntervals} />
+        )}
+
+        {gpsIntervals.length > 0 && (
+          <StravaConnectButton intervals={gpsIntervals} config={config} />
         )}
       </div>
 
