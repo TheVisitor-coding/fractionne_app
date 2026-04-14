@@ -13,7 +13,7 @@ export function CustomPanel({ config, onChange }: Props) {
   const update = (patch: Partial<SessionConfig>) => onChange({ ...config, ...patch });
 
   return (
-    <div className="scale-fade-in flex flex-col rounded-2xl border border-white/10 bg-surface-elevated/80 px-4 py-2">
+    <div className="scale-fade-in flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated/80 px-3 py-2">
       <Stepper
         label="Échauffement"
         value={config.warmupSeconds}

@@ -40,16 +40,16 @@ export function PresetCard({ config, selected, onSelect }: Props) {
         {config.name}
       </div>
 
-      <div className="mt-2 flex items-end justify-between gap-3">
+      <div className="mt-2 flex items-end justify-between gap-2">
         <div
           className={[
-            'font-mono font-bold tabular-nums tracking-tight',
-            selected ? 'text-[28px] leading-none text-ink-primary' : 'text-2xl leading-none text-ink-primary',
+            'min-w-0 truncate font-mono font-bold tabular-nums tracking-tight',
+            selected ? 'text-2xl leading-none text-ink-primary' : 'text-xl leading-none text-ink-primary',
           ].join(' ')}
         >
           {summary}
         </div>
-        <div className="font-mono text-xs font-bold tabular-nums text-ink-primary/55">
+        <div className="shrink-0 font-mono text-xs font-bold tabular-nums text-ink-primary/55">
           {total}
         </div>
       </div>

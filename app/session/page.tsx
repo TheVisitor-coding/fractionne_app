@@ -59,14 +59,12 @@ export default function SessionPage() {
 
   return (
     <main
-      className="no-select relative flex h-dvh min-h-screen w-full flex-col overflow-hidden text-ink-primary motion-safe:transition-colors motion-safe:duration-300"
-      style={{ backgroundColor: bg }}
+      className="no-select relative flex h-[100dvh] w-full flex-col overflow-hidden text-ink-primary motion-safe:transition-colors motion-safe:duration-300"
+      style={{ backgroundColor: bg, minHeight: '100svh' }}
       onContextMenu={(e) => e.preventDefault()}
     >
       <NoiseOverlay />
 
-      {/* Overlay d'assombrissement en pause — signal clair en plein soleil.
-          `role="status"` annonce l'état au screen reader. */}
       {isPaused && (
         <div
           className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/55"
@@ -79,20 +77,21 @@ export default function SessionPage() {
         </div>
       )}
 
-      {/* Annonce sr-only pour le countdown 3-2-1 (assertive = interrompt) */}
       <span className="sr-only" aria-live="assertive">
         {pulsing ? remaining : ''}
       </span>
 
-      {/* Chrome supérieur : meta session discrète */}
-      <header className="relative z-10 flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,1rem)+0.75rem)] pb-2 text-[11px] font-semibold uppercase tracking-eyebrow text-ink-primary/70">
+      {/* Header compact — meta session */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-5 pt-[calc(env(safe-area-inset-top,0.75rem)+0.5rem)] pb-1 text-[11px] font-semibold uppercase tracking-eyebrow text-ink-primary/70">
         <span className="font-mono tabular-nums">{formatTotal(totalElapsed)}</span>
         <span aria-hidden>·</span>
         <span translate="no">FRACT</span>
       </header>
 
-      {/* Cadran central — chronographe. */}
-      <section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 px-5 text-center">
+      {/* Section centrale — le cadran occupe tout l'espace flex disponible.
+          `min-h-0` est critique : sans lui le flex child ne peut pas shrink
+          en dessous de sa taille intrinsèque (aspect-square du cadran). */}
+      <section className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
         <RadialProgress remainingFraction={remainingFraction}>
           <PhaseIndicator phase={currentPhase} />
           <TimerDisplay seconds={remaining} pulsing={pulsing} />
@@ -109,13 +108,15 @@ export default function SessionPage() {
         </RadialProgress>
       </section>
 
-      {/* Zone basse : Pause massive + Stop discret. */}
-      <footer className="relative z-10 flex flex-col gap-3 px-5 pb-[calc(env(safe-area-inset-bottom,0.5rem)+1rem)] pt-2">
+      {/* Footer — Pause + Stop côte à côte pour économiser la hauteur.
+          Tout tient sur une ligne au lieu de deux, ce qui garantit que le
+          footer reste visible même sur les petits viewports. */}
+      <footer className="relative z-10 flex shrink-0 items-center gap-3 px-5 pb-[calc(env(safe-area-inset-bottom,0.5rem)+0.75rem)] pt-2">
         <button
           type="button"
           onClick={handlePauseTap}
           disabled={isFinished}
-          className="h-20 w-full rounded-2xl bg-black/25 font-display text-2xl font-black uppercase tracking-[0.28em] text-ink-primary hover:bg-black/35 active:bg-black/40 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors"
+          className="h-16 flex-1 rounded-2xl bg-black/25 font-display text-xl font-black uppercase tracking-[0.22em] text-ink-primary hover:bg-black/35 active:bg-black/40 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors"
           aria-label={isPaused ? 'Reprendre la séance' : 'Mettre la séance en pause'}
         >
           {isPaused ? 'Reprendre' : 'Pause'}
@@ -123,7 +124,7 @@ export default function SessionPage() {
         <button
           type="button"
           onClick={() => setConfirmStopOpen(true)}
-          className="ml-auto h-11 w-24 rounded-xl bg-black/20 font-display text-xs font-bold uppercase tracking-[0.22em] text-ink-primary/90 hover:bg-black/30 active:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors"
+          className="h-16 w-20 shrink-0 rounded-2xl bg-black/20 font-display text-xs font-bold uppercase tracking-[0.18em] text-ink-primary/80 hover:bg-black/30 active:bg-black/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors"
           aria-label="Arrêter la séance"
         >
           Stop

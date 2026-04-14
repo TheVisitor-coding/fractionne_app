@@ -78,7 +78,7 @@ export default function SetupPage() {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-dvh min-h-screen w-full max-w-md flex-col px-5 pb-44 pt-[calc(env(safe-area-inset-top,1rem)+1.5rem)]">
+    <main className="relative mx-auto flex min-h-dvh min-h-screen w-full max-w-md flex-col px-4 pb-44 pt-[calc(env(safe-area-inset-top,1rem)+1.5rem)]">
       <NoiseOverlay vignette={false} />
 
       {/* Wordmark éditorial : eyebrow + F-R-A-C-T compressé. */}

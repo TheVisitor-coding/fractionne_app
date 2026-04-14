@@ -3,16 +3,10 @@
 import type { ReactNode } from 'react';
 
 interface Props {
-  // Fraction restante de la phase en cours (1 = plein, 0 = vide). L'arc
-  // se vide en tournant dans le sens horaire.
   remainingFraction: number;
   children: ReactNode;
 }
 
-// Cadran de chronographe : 12 ticks de graduation (un par tranche de 5s
-// visuelles à l'ancienne), deux anneaux (piste + aiguille), chrono au centre.
-// Le tout en SVG pour garder des bords nets à toute taille d'écran, et
-// dimensionné en pourcentage pour s'adapter au conteneur parent (80vmin).
 const SIZE = 320;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
@@ -20,14 +14,21 @@ const R = 140;
 const STROKE = 10;
 const CIRC = 2 * Math.PI * R;
 
+/**
+ * Cadran de chronographe. Dimensionné en `vmin` pour être le plus grand
+ * possible en portrait tout en restant carré. Le `max-h-[70vh]` empêche
+ * le cadran de pousser le footer (Pause/Stop) hors écran sur les petits
+ * viewports : il se compresse en hauteur si nécessaire, et `aspect-square`
+ * réduit la largeur en proportion.
+ */
 export function RadialProgress({ remainingFraction, children }: Props) {
   const frac = Math.max(0, Math.min(1, remainingFraction));
-  // L'arc blanc représente le temps restant → longueur = frac × circonférence.
   const dashOffset = CIRC * (1 - frac);
 
   return (
     <div
       className="relative flex aspect-square w-[80vmin] max-w-[420px] items-center justify-center"
+      style={{ maxHeight: '70vh' }}
       role="progressbar"
       aria-label="Progression de la phase"
       aria-valuemin={0}
@@ -39,8 +40,6 @@ export function RadialProgress({ remainingFraction, children }: Props) {
         className="absolute inset-0 h-full w-full"
         aria-hidden
       >
-        {/* Ticks de graduation — 12 marques tous les 30°, évoque le cadran
-            mécanique. Chaque tick 4→10 unités. */}
         <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-white/30">
           {Array.from({ length: 60 }).map((_, i) => {
             const major = i % 5 === 0;
@@ -66,7 +65,6 @@ export function RadialProgress({ remainingFraction, children }: Props) {
           })}
         </g>
 
-        {/* Piste — anneau de fond. */}
         <circle
           cx={CX}
           cy={CY}
@@ -78,7 +76,6 @@ export function RadialProgress({ remainingFraction, children }: Props) {
           className="text-white"
         />
 
-        {/* Arc actif — se vide. Rotation -90° pour démarrer en haut. */}
         <circle
           cx={CX}
           cy={CY}
@@ -94,7 +91,6 @@ export function RadialProgress({ remainingFraction, children }: Props) {
         />
       </svg>
 
-      {/* Contenu central (chrono + labels) */}
       <div className="relative z-10 flex flex-col items-center justify-center gap-2 text-center">
         {children}
       </div>
