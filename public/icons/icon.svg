@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0A0E1A"/>
+  <!-- Cadran externe — ticks de chronographe -->
+  <g stroke="#F4F4F1" stroke-width="6" stroke-linecap="square" opacity="0.25">
+    <line x1="256" y1="72" x2="256" y2="96"/>
+    <line x1="256" y1="416" x2="256" y2="440"/>
+    <line x1="72" y1="256" x2="96" y2="256"/>
+    <line x1="416" y1="256" x2="440" y2="256"/>
+  </g>
+  <!-- Arc de progression partiel — évoque le cadran en action -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#F4F4F1" stroke-width="4" opacity="0.12"/>
+  <path d="M 256 88 A 168 168 0 0 1 424 256" fill="none" stroke="#22C55E" stroke-width="16" stroke-linecap="round"/>
+  <!-- F wordmark, compressé, style Archivo Black -->
+  <text x="256" y="320" text-anchor="middle" font-family="'Archivo Black', system-ui, sans-serif" font-weight="900" font-size="220" fill="#F4F4F1" letter-spacing="-8">F</text>
+</svg>

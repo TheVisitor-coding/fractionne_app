@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* color-scheme: dark → fixe les scrollbars natives, les inputs natifs et
+   les menus déroulants en thème sombre sur Windows/Chrome & macOS. */
+html {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0a0e1a;
+  color: #f4f4f1;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Empêche le zoom par double-tap / pincement sur mobile sans bloquer le
+   pinch-zoom utilisateur (plus conforme WIG que viewport user-scalable=no). */
+* {
+  touch-action: manipulation;
+}
+
+/* ----------------------------------------------------------------------
+   SR-only helper — texte visible uniquement par les lecteurs d'écran.
+   Utilisé pour les annonces live (countdown 3-2-1, pause/reprise).
+---------------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ----------------------------------------------------------------------
+   Countdown 3-2-1 : scale pulse + boost de contraste. Transform-only
+   (pas de reflow), ~500ms par cycle. Désactivé si prefers-reduced-motion.
+---------------------------------------------------------------------- */
+@keyframes countdown-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.92;
+  }
+}
+.countdown-pulse {
+  animation: countdown-pulse 500ms ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* ----------------------------------------------------------------------
+   Entrée en cascade (recap). Chaque élément a un delay croissant. CSS
+   pur plutôt que framer-motion — une seule animation, pas la peine de
+   tirer 30KB de runtime.
+---------------------------------------------------------------------- */
+@keyframes rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes scale-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.scale-fade-in {
+  animation: scale-fade-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+/* ----------------------------------------------------------------------
+   Overlay de grain — SVG noise inline, utilisé sur les 3 écrans pour
+   casser l'aplat plein-color et donner une texture "papier/film". Opacité
+   très faible (3%) pour ne pas perturber la lisibilité en plein soleil.
+---------------------------------------------------------------------- */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Vignette radiale appliquée sur le fond plein d'une phase : approfondit
+   les bords sans bruiter le centre (chrono). */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+}
+
+/* ----------------------------------------------------------------------
+   Pas de sélection de texte pendant la session (long-press accidentel
+   sur le chrono en course = catastrophique).
+---------------------------------------------------------------------- */
+.no-select,
+.no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ----------------------------------------------------------------------
+   Respect global de prefers-reduced-motion : coupe animations & toutes
+   les transitions CSS (durée < 10ms) pour les utilisateurs qui en ont
+   besoin. On garde un signal visuel pour le countdown via text-shadow.
+---------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .countdown-pulse {
+    animation: none;
+    text-shadow: 0 0 0.1em rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ----------------------------------------------------------------------
+   Warning paysage — l'app est portrait-only.
+---------------------------------------------------------------------- */
+.rotate-warning {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .rotate-warning {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background-color: #0a0e1a;
+    color: #f4f4f1;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.4;
+  }
+}

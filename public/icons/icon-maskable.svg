@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Safe zone: 80% centrale. Fond plein sur toute la surface pour permettre
+       le masking en cercle/squircle par Android sans exposer les coins. -->
+  <rect width="512" height="512" fill="#0A0E1A"/>
+  <g transform="translate(256 256)">
+    <circle r="170" fill="none" stroke="#F4F4F1" stroke-width="3" opacity="0.12"/>
+    <path d="M 0 -170 A 170 170 0 0 1 170 0" fill="none" stroke="#22C55E" stroke-width="14" stroke-linecap="round"/>
+    <text y="64" text-anchor="middle" font-family="'Archivo Black', system-ui, sans-serif" font-weight="900" font-size="200" fill="#F4F4F1" letter-spacing="-6">F</text>
+  </g>
+</svg>
