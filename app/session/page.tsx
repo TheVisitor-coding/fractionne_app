@@ -10,7 +10,7 @@ import { PhaseIndicator } from '@/components/PhaseIndicator';
 import { RadialProgress } from '@/components/RadialProgress';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { vibrate } from '@/lib/feedback';
+import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
 
 export default function SessionPage() {
   const router = useRouter();
@@ -46,13 +46,13 @@ export default function SessionPage() {
   const showRepCounter = currentPhase === 'effort' || currentPhase === 'rest';
 
   const handlePauseTap = () => {
-    vibrate(12);
+    vibrate(VIBRATION_DURATIONS.tap);
     togglePause();
   };
 
   const handleStopConfirm = () => {
     setConfirmStopOpen(false);
-    vibrate(12);
+    vibrate(VIBRATION_DURATIONS.tap);
     stop();
     router.push('/setup');
   };

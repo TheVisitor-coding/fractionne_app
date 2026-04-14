@@ -1,6 +1,6 @@
-// Vibration uniquement. Fail silencieux : iOS Safari ne supporte pas la
-// Vibration API, donc on tente l'appel et on l'ignore si la plateforme le
-// refuse.
+// Vibration API wrapper. Fail silencieux sur iOS Safari (API absente) et
+// best-effort sur Android — log un warning si l'appel échoue pour faciliter
+// le diagnostic en standalone PWA (remote DevTools).
 
 export const VIBRATION_PATTERNS = {
   phaseTransition: [200, 100, 200],
@@ -8,12 +8,33 @@ export const VIBRATION_PATTERNS = {
   countdownTick: [100],
 } as const;
 
-export function vibrate(pattern: number | readonly number[]): void {
-  if (typeof navigator === 'undefined' || !('vibrate' in navigator)) return;
-  navigator.vibrate(pattern as number | number[]);
+export const VIBRATION_DURATIONS = {
+  tap: 50, // feedback bouton — 12ms était imperceptible sur la plupart des moteurs Android
+} as const;
+
+function canVibrate(): boolean {
+  return typeof navigator !== 'undefined' && 'vibrate' in navigator;
+}
+
+export function vibrate(pattern: number | readonly number[]): boolean {
+  if (!canVibrate()) return false;
+  try {
+    const ok = navigator.vibrate(pattern as number | number[]);
+    if (!ok) {
+      console.warn('[Fract] vibrate() returned false — pattern:', pattern);
+    }
+    return ok;
+  } catch (err) {
+    console.warn('[Fract] vibrate() threw:', err);
+    return false;
+  }
 }
 
 export function stopVibration(): void {
-  if (typeof navigator === 'undefined' || !('vibrate' in navigator)) return;
-  navigator.vibrate(0);
+  if (!canVibrate()) return;
+  try {
+    navigator.vibrate(0);
+  } catch {
+    // idempotent
+  }
 }

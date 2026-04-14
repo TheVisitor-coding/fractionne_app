@@ -16,7 +16,7 @@ import { PresetCard } from '@/components/PresetCard';
 import { CustomPanel } from '@/components/CustomPanel';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { setThemeColor } from '@/lib/phaseColors';
-import { vibrate } from '@/lib/feedback';
+import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
 
 const CUSTOM_KEY = '__custom__';
 
@@ -63,7 +63,7 @@ export default function SetupPage() {
   const totalLabel = formatDuration(totalSeconds(activeConfig));
 
   const handleLaunch = () => {
-    vibrate(12);
+    vibrate(VIBRATION_DURATIONS.tap);
     setConfig(activeConfig);
     router.push('/session');
   };
