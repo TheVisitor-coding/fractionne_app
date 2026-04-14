@@ -7,6 +7,7 @@ import { PHASE_COLORS, setThemeColor } from '@/lib/phaseColors';
 import { formatInterval } from '@/lib/presets';
 import { saveSession } from '@/lib/history';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
+import { IntervalTable } from '@/components/IntervalTable';
 import type { SessionRecord } from '@/types/session';
 
 function formatTotal(totalSec: number): string {
@@ -20,6 +21,7 @@ export default function RecapPage() {
   const config = useSessionStore((s) => s.config);
   const totalElapsed = useSessionStore((s) => s.totalElapsedSeconds);
   const completedReps = useSessionStore((s) => s.completedReps);
+  const gpsIntervals = useSessionStore((s) => s.gpsIntervals);
 
   const savedRef = useRef(false);
 
@@ -39,6 +41,7 @@ export default function RecapPage() {
       totalElapsedSeconds: totalElapsed,
       completedReps,
       completed: completedReps >= config.repetitions,
+      ...(gpsIntervals.length > 0 ? { gpsIntervals } : {}),
     };
     saveSession(record);
   }, [config, totalElapsed, completedReps]);
@@ -97,6 +100,10 @@ export default function RecapPage() {
           </span>
           {formatInterval(config.restSeconds)} repos
         </div>
+
+        {gpsIntervals.length > 0 && (
+          <IntervalTable intervals={gpsIntervals} />
+        )}
       </div>
 
       <div

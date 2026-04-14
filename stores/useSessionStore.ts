@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Phase, SessionConfig } from '@/types/session';
+import type { Phase, SessionConfig, IntervalGpsData } from '@/types/session';
 import { CUSTOM_DEFAULT, isValidConfig } from '@/lib/presets';
 
 const LS_KEY = 'fract:last-config';
@@ -22,6 +22,11 @@ interface SessionStore {
   isPaused: boolean;
   isFinished: boolean;
 
+  // GPS
+  lastEffortInterval: IntervalGpsData | null;
+  gpsIntervals: IntervalGpsData[];
+  gpsActive: boolean;
+
   // Config actions
   setConfig: (c: SessionConfig) => void;
   hydrateFromStorage: () => void;
@@ -38,6 +43,9 @@ interface SessionStore {
     | 'isRunning'
     | 'isPaused'
     | 'isFinished'
+    | 'lastEffortInterval'
+    | 'gpsIntervals'
+    | 'gpsActive'
   >>) => void;
   resetRuntime: () => void;
 }
@@ -53,6 +61,9 @@ const INITIAL_RUNTIME = {
   isRunning: false,
   isPaused: false,
   isFinished: false,
+  lastEffortInterval: null,
+  gpsIntervals: [],
+  gpsActive: false,
 };
 
 export const useSessionStore = create<SessionStore>((set) => ({

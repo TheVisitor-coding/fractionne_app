@@ -11,6 +11,7 @@ import { RadialProgress } from '@/components/RadialProgress';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { CountdownOverlay } from '@/components/CountdownOverlay';
+import { PaceDisplay } from '@/components/PaceDisplay';
 import { acquireWakeLock } from '@/lib/wakeLock';
 import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
 
@@ -26,16 +27,19 @@ export default function SessionPage() {
   const isPaused = useSessionStore((s) => s.isPaused);
   const isFinished = useSessionStore((s) => s.isFinished);
 
-  const { start, togglePause, stop } = useSessionController(config);
+  const { start, togglePause, stop, startGps } = useSessionController(config);
+  const lastEffortInterval = useSessionStore((s) => s.lastEffortInterval);
 
   const [counting, setCounting] = useState(true);
   const [confirmStopOpen, setConfirmStopOpen] = useState(false);
 
-  // Acquire wake lock on mount (covers countdown + session)
+  // Acquire wake lock + start GPS on mount (covers countdown + session).
+  // GPS démarre pendant le countdown (3s d'avance pour acquérir un fix).
   useEffect(() => {
     void acquireWakeLock();
+    void startGps();
     return () => stop();
-  }, [stop]);
+  }, [stop, startGps]);
 
   const handleCountdownComplete = useCallback(() => {
     setCounting(false);
@@ -124,6 +128,9 @@ export default function SessionPage() {
               <span aria-hidden className="mx-1.5 text-ink-primary/40">/</span>
               {pad2(config.repetitions)}
             </div>
+          )}
+          {currentPhase === 'rest' && (
+            <PaceDisplay interval={lastEffortInterval} />
           )}
         </RadialProgress>
         {isPaused && (

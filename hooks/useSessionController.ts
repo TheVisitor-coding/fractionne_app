@@ -8,6 +8,7 @@ import { vibrate, VIBRATION_PATTERNS, stopVibration } from '@/lib/feedback';
 import { acquireWakeLock, releaseWakeLock } from '@/lib/wakeLock';
 import { showPhaseNotification, closeSessionNotification } from '@/lib/notifications';
 import { useSessionStore } from '@/stores/useSessionStore';
+import { useGpsTracker } from '@/hooks/useGpsTracker';
 // resetRuntime volontairement non utilisé ici : le runtime doit survivre à
 // l'unmount de /session (le recap en a besoin). Toute remise à zéro est
 // faite par start() à la session suivante.
@@ -44,6 +45,7 @@ function createRef(): ControllerRef {
 export function useSessionController(config: SessionConfig) {
   const ref = useRef<ControllerRef>(createRef());
   const applyRuntime = useSessionStore((s) => s.applyRuntime);
+  const gps = useGpsTracker();
 
   // --- Helpers internes --------------------------------------------------
 
@@ -77,6 +79,7 @@ export function useSessionController(config: SessionConfig) {
       clearInterval(r.intervalId);
       r.intervalId = null;
     }
+    const allIntervals = gps.stopTracking();
     vibrate(VIBRATION_PATTERNS.sessionEnd);
     showPhaseNotification('done', 0, r.completedReps, config.repetitions);
     setThemeColor(PHASE_COLORS.done);
@@ -88,16 +91,24 @@ export function useSessionController(config: SessionConfig) {
       isPaused: false,
       isFinished: true,
       completedReps: r.completedReps,
+      gpsIntervals: allIntervals,
     });
     void releaseWakeLock();
-  }, [applyRuntime]);
+  }, [applyRuntime, gps]);
 
   const transition = useCallback(() => {
     const r = ref.current;
+
+    // Marquer l'intervalle GPS de la phase qui vient de se terminer
+    const intervalData = gps.markInterval(r.phaseState.phase, r.phaseState.rep, r.phaseState.set);
+
     // Compter la rep d'effort qui vient de se terminer
     if (r.phaseState.phase === 'effort') {
       r.completedReps += 1;
-      applyRuntime({ completedReps: r.completedReps });
+      applyRuntime({
+        completedReps: r.completedReps,
+        ...(intervalData ? { lastEffortInterval: intervalData } : {}),
+      });
     }
 
     const next = computeNextPhase(r.phaseState, config);
@@ -115,7 +126,7 @@ export function useSessionController(config: SessionConfig) {
     showPhaseNotification(next.phase, phaseDuration(next.phase, config), next.rep, config.repetitions);
 
     startPhase(next);
-  }, [config, applyRuntime, finishSession, startPhase]);
+  }, [config, applyRuntime, finishSession, startPhase, gps]);
 
   const tick = useCallback(() => {
     const r = ref.current;
@@ -197,14 +208,15 @@ export function useSessionController(config: SessionConfig) {
       clearInterval(r.intervalId);
       r.intervalId = null;
     }
+    const allIntervals = gps.stopTracking();
     r.pausedAt = null;
     stopVibration();
     closeSessionNotification();
     void releaseWakeLock();
     // Signaler l'arrêt au UI sans écraser les données du récap (completedReps,
     // totalElapsed) — le prochain start() réinitialisera proprement.
-    applyRuntime({ isRunning: false, isPaused: false });
-  }, [applyRuntime]);
+    applyRuntime({ isRunning: false, isPaused: false, gpsIntervals: allIntervals });
+  }, [applyRuntime, gps]);
 
   // --- Effets ------------------------------------------------------------
 
@@ -237,5 +249,5 @@ export function useSessionController(config: SessionConfig) {
     };
   }, []);
 
-  return { start, togglePause, stop };
+  return { start, togglePause, stop, startGps: gps.startTracking };
 }

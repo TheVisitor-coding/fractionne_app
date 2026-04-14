@@ -11,6 +11,24 @@ export interface SessionConfig {
   restBetweenSetsSeconds?: number;
 }
 
+export interface GpsPoint {
+  lat: number;
+  lng: number;
+  altitude: number | null;
+  timestamp: number;
+  accuracy: number;
+}
+
+export interface IntervalGpsData {
+  phase: Phase;
+  rep: number;
+  set: number;
+  points: GpsPoint[];
+  distanceMeters: number;
+  durationSeconds: number;
+  paceMinPerKm: number | null; // null si distance < 10m
+}
+
 export interface SessionRecord {
   id: string;
   date: string; // ISO 8601
@@ -18,6 +36,7 @@ export interface SessionRecord {
   totalElapsedSeconds: number;
   completedReps: number;
   completed: boolean; // completedReps === config.repetitions
+  gpsIntervals?: IntervalGpsData[];
 }
 
 export interface SessionRuntime {
