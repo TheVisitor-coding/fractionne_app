@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSessionStore } from '@/stores/useSessionStore';
 import { PHASE_COLORS, setThemeColor } from '@/lib/phaseColors';
 import { formatInterval } from '@/lib/presets';
+import { saveSession } from '@/lib/history';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
+import type { SessionRecord } from '@/types/session';
 
 function formatTotal(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
@@ -19,10 +21,27 @@ export default function RecapPage() {
   const totalElapsed = useSessionStore((s) => s.totalElapsedSeconds);
   const completedReps = useSessionStore((s) => s.completedReps);
 
+  const savedRef = useRef(false);
+
   useEffect(() => {
     setThemeColor(PHASE_COLORS.done);
     return () => setThemeColor('#0A0E1A');
   }, []);
+
+  // Sauvegarder la session dans l'historique (une seule fois).
+  useEffect(() => {
+    if (savedRef.current || completedReps === 0) return;
+    savedRef.current = true;
+    const record: SessionRecord = {
+      id: crypto.randomUUID(),
+      date: new Date().toISOString(),
+      config,
+      totalElapsedSeconds: totalElapsed,
+      completedReps,
+      completed: completedReps >= config.repetitions,
+    };
+    saveSession(record);
+  }, [config, totalElapsed, completedReps]);
 
   const effortTotalSec = config.effortSeconds * completedReps;
   const restTotalSec = config.restSeconds * Math.max(0, completedReps - 1);

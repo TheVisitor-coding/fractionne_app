@@ -11,6 +11,15 @@ export interface SessionConfig {
   restBetweenSetsSeconds?: number;
 }
 
+export interface SessionRecord {
+  id: string;
+  date: string; // ISO 8601
+  config: SessionConfig;
+  totalElapsedSeconds: number;
+  completedReps: number;
+  completed: boolean; // completedReps === config.repetitions
+}
+
 export interface SessionRuntime {
   currentPhase: Phase;
   currentRep: number;

@@ -6,6 +6,7 @@ import { computeNextPhase, initialPhaseState, phaseDuration } from '@/lib/timer'
 import { PHASE_COLORS, setThemeColor } from '@/lib/phaseColors';
 import { vibrate, VIBRATION_PATTERNS, stopVibration } from '@/lib/feedback';
 import { acquireWakeLock, releaseWakeLock } from '@/lib/wakeLock';
+import { showPhaseNotification, closeSessionNotification } from '@/lib/notifications';
 import { useSessionStore } from '@/stores/useSessionStore';
 // resetRuntime volontairement non utilisé ici : le runtime doit survivre à
 // l'unmount de /session (le recap en a besoin). Toute remise à zéro est
@@ -77,6 +78,7 @@ export function useSessionController(config: SessionConfig) {
       r.intervalId = null;
     }
     vibrate(VIBRATION_PATTERNS.sessionEnd);
+    showPhaseNotification('done', 0, r.completedReps, config.repetitions);
     setThemeColor(PHASE_COLORS.done);
     applyRuntime({
       currentPhase: 'done',
@@ -108,6 +110,9 @@ export function useSessionController(config: SessionConfig) {
     // Feedback de transition (vibration Android uniquement, fail silencieux
     // sur iOS). Pas de son : retiré volontairement.
     vibrate(VIBRATION_PATTERNS.phaseTransition);
+
+    // Notification sur écran de verrouillage — remplace la précédente (tag fixe).
+    showPhaseNotification(next.phase, phaseDuration(next.phase, config), next.rep, config.repetitions);
 
     startPhase(next);
   }, [config, applyRuntime, finishSession, startPhase]);
@@ -194,6 +199,7 @@ export function useSessionController(config: SessionConfig) {
     }
     r.pausedAt = null;
     stopVibration();
+    closeSessionNotification();
     void releaseWakeLock();
     // Signaler l'arrêt au UI sans écraser les données du récap (completedReps,
     // totalElapsed) — le prochain start() réinitialisera proprement.
@@ -227,6 +233,7 @@ export function useSessionController(config: SessionConfig) {
       }
       void releaseWakeLock();
       stopVibration();
+      closeSessionNotification();
     };
   }, []);
 

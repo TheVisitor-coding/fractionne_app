@@ -17,6 +17,7 @@ import { CustomPanel } from '@/components/CustomPanel';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { setThemeColor } from '@/lib/phaseColors';
 import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
+import { requestNotificationPermission } from '@/lib/notifications';
 
 const CUSTOM_KEY = '__custom__';
 
@@ -64,6 +65,8 @@ export default function SetupPage() {
 
   const handleLaunch = () => {
     vibrate(VIBRATION_DURATIONS.tap);
+    // Fire-and-forget : le navigateur mémorise la réponse, pas de re-prompt.
+    void requestNotificationPermission();
     setConfig(activeConfig);
     router.push('/session');
   };
@@ -83,8 +86,17 @@ export default function SetupPage() {
 
       {/* Wordmark éditorial : eyebrow + F-R-A-C-T compressé. */}
       <header className="relative z-10 mb-9">
-        <div className="font-display text-[10px] font-extrabold uppercase tracking-eyebrow text-ink-primary/45">
-          Métronome de course
+        <div className="flex items-baseline justify-between">
+          <div className="font-display text-[10px] font-extrabold uppercase tracking-eyebrow text-ink-primary/45">
+            Métronome de course
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push('/history')}
+            className="font-display text-[10px] font-bold uppercase tracking-eyebrow text-ink-primary/35 hover:text-ink-primary/60 motion-safe:transition-colors"
+          >
+            Historique
+          </button>
         </div>
         <h1 className="mt-2 font-display text-[56px] font-black leading-[0.88] tracking-[-0.045em] text-ink-primary">
           Fract

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSessionStore } from '@/stores/useSessionStore';
 import { useSessionController } from '@/hooks/useSessionController';
@@ -10,6 +10,8 @@ import { PhaseIndicator } from '@/components/PhaseIndicator';
 import { RadialProgress } from '@/components/RadialProgress';
 import { NoiseOverlay } from '@/components/NoiseOverlay';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import { CountdownOverlay } from '@/components/CountdownOverlay';
+import { acquireWakeLock } from '@/lib/wakeLock';
 import { vibrate, VIBRATION_DURATIONS } from '@/lib/feedback';
 
 export default function SessionPage() {
@@ -26,12 +28,19 @@ export default function SessionPage() {
 
   const { start, togglePause, stop } = useSessionController(config);
 
+  const [counting, setCounting] = useState(true);
   const [confirmStopOpen, setConfirmStopOpen] = useState(false);
 
+  // Acquire wake lock on mount (covers countdown + session)
   useEffect(() => {
-    start();
+    void acquireWakeLock();
     return () => stop();
-  }, [start, stop]);
+  }, [stop]);
+
+  const handleCountdownComplete = useCallback(() => {
+    setCounting(false);
+    start();
+  }, [start]);
 
   useEffect(() => {
     if (isFinished) {
@@ -39,6 +48,10 @@ export default function SessionPage() {
       return () => clearTimeout(id);
     }
   }, [isFinished, router]);
+
+  if (counting) {
+    return <CountdownOverlay onComplete={handleCountdownComplete} />;
+  }
 
   const bg = PHASE_COLORS[currentPhase];
   const remainingFraction = phaseDurationSec > 0 ? remaining / phaseDurationSec : 0;
@@ -90,8 +103,15 @@ export default function SessionPage() {
 
       {/* Section centrale — le cadran occupe tout l'espace flex disponible.
           `min-h-0` est critique : sans lui le flex child ne peut pas shrink
-          en dessous de sa taille intrinsèque (aspect-square du cadran). */}
-      <section className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
+          en dessous de sa taille intrinsèque (aspect-square du cadran).
+          Toute la zone est un tap target pour toggle pause (F6). */}
+      <section
+        className="relative z-10 flex min-h-0 flex-1 cursor-pointer flex-col items-center justify-center px-4 text-center"
+        onClick={isFinished ? undefined : handlePauseTap}
+        role="button"
+        tabIndex={isFinished ? -1 : 0}
+        aria-label={isPaused ? 'Reprendre la séance' : 'Mettre la séance en pause'}
+      >
         <RadialProgress remainingFraction={remainingFraction}>
           <PhaseIndicator phase={currentPhase} />
           <TimerDisplay seconds={remaining} pulsing={pulsing} />
@@ -106,6 +126,11 @@ export default function SessionPage() {
             </div>
           )}
         </RadialProgress>
+        {isPaused && (
+          <div className="mt-4 font-display text-xs font-bold uppercase tracking-eyebrow text-ink-primary/50">
+            Tapez pour reprendre
+          </div>
+        )}
       </section>
 
       {/* Footer — Pause + Stop côte à côte pour économiser la hauteur.
